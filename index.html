@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Фильм Рода</title>
+<meta name="claude:search" content="Прототип мобильного приложения для съёмки документального фильма о своей семье. Первый раздел — знакомство: несколько карточек, которые листаются по шагам, с прогрессом сверху и кнопками Назад и Далее. Тёмный экран в духе кинозала, иллюстрация героя у окна и телефона на штативе. Похоже на онбординг обучающего приложения.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#191512">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Фильм Рода">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#191512;--card:#241e1a;--ink:#f4ede3;--mute:#b8ab9c;--acc:#ff5a44;--sep:#d6a978;--line:#3a312a}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f1ea;--card:#fffaf3;--ink:#1f1915;--mute:#6d6156;--acc:#e2412c;--sep:#a0703f;--line:#e3d8ca}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f6f1ea;--card:#fffaf3;--ink:#1f1915;--mute:#6d6156;--acc:#e2412c;--sep:#a0703f;--line:#e3d8ca}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow:hidden}
+.app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px 8px}
+.logo{font:700 15px/1 Unbounded,sans-serif;letter-spacing:.01em;white-space:nowrap}
+.bars{flex:1;display:flex;gap:4px}
+.bars i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.bars i.on{background:var(--acc)}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:8px 18px 24px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font:700 clamp(28px,8vw,40px)/1.05 Unbounded,sans-serif;margin:0}
+h2{font-size:clamp(24px,6.6vw,32px)}
+p{margin:0;max-width:62ch}
+.lead{font-size:18px}
+.mute{color:var(--mute)}
+.art{width:100%;border-radius:18px;overflow:hidden;background:var(--card);flex:none}
+.art svg{display:block;width:100%;height:auto}
+.video{aspect-ratio:16/9;border-radius:18px;background:var(--card);border:1px dashed var(--line);display:grid;place-items:center;text-align:center;padding:16px;color:var(--mute);flex:none}
+.play{width:56px;height:56px;border-radius:50%;background:var(--acc);display:grid;place-items:center;margin:0 auto 10px}
+.play b{width:0;height:0;border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.box{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--line)}
+.box h3{font:600 17px/1.2 "Golos Text",sans-serif;margin:0 0 6px}
+.box.hot{border-color:var(--acc)}
+.box ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.big{font:700 22px/1.25 Unbounded,sans-serif;color:var(--acc);margin:0}
+.levels{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.levels li{display:flex;align-items:center;gap:10px;font-size:15px}
+.levels span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 "Golos Text";background:var(--line)}
+.levels li:first-child span{background:var(--acc);color:#fff}
+.levels li:first-child{font-weight:600}
+.path{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+.path li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding-bottom:14px;position:relative}
+.path li:not(:last-child)::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+.path b{width:36px;height:36px;border-radius:50%;background:var(--card);border:2px solid var(--acc);display:grid;place-items:center;font:600 14px/1 "Golos Text"}
+.path strong{display:block;font-size:17px}
+.path small{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+footer{display:flex;gap:10px;padding:12px 18px max(16px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+button{font:600 16px/1 "Golos Text",sans-serif;min-height:52px;border-radius:14px;border:0;padding:0 18px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sep);outline-offset:2px}
+#back{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#next{flex:1;background:var(--acc);color:#fff}
+#back[hidden]{display:none}
+.done{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center;align-items:center}
+@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}.bars i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">Фильм Рода</div><div class="bars" id="bars"></div></header>
+
+<main class="deck" id="deck">
+
+<section class="slide">
+  <div class="art"><svg viewBox="0 0 400 230" role="img" aria-label="Пожилая женщина сидит у окна, напротив телефон на штативе снимает интервью">
+    <rect width="400" height="230" fill="var(--card)"/>
+    <rect x="34" y="24" width="120" height="150" rx="6" fill="#f2d8a8"/>
+    <rect x="34" y="24" width="120" height="150" rx="6" fill="none" stroke="#6b4a32" stroke-width="6"/>
+    <path d="M94 24v150M34 99h120" stroke="#6b4a32" stroke-width="5"/>
+    <path d="M154 40 L300 150 L300 230 L154 230 Z" fill="#f2d8a8" opacity=".16"/>
+    <path d="M18 230 Q22 196 60 186 L150 186 Q176 190 178 230 Z" fill="#7a4e36"/>
+    <rect x="70" y="150" width="70" height="44" rx="10" fill="#93603f"/>
+    <path d="M78 196 Q80 132 112 128 Q146 132 148 196 Z" fill="#3e5a6e"/>
+    <circle cx="113" cy="108" r="22" fill="#e8b994"/>
+    <path d="M91 106 Q92 80 113 80 Q136 80 136 104 Q128 92 113 92 Q100 92 91 106 Z" fill="#d9d4cf"/>
+    <path d="M92 104 Q94 94 102 92" stroke="#c9c2bb" stroke-width="3" fill="none"/>
+    <path d="M118 160 Q128 168 140 164" stroke="#e8b994" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <g transform="translate(286 86)">
+      <path d="M22 54 L0 144 M22 54 L44 144 M22 54 L22 144" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/>
+      <rect x="-6" y="18" width="56" height="34" rx="6" fill="#20201f"/>
+      <rect x="-2" y="22" width="48" height="26" rx="3" fill="#3d5466"/>
+      <circle cx="40" cy="27" r="3" fill="var(--acc)"/>
+    </g>
+    <circle cx="246" cy="170" r="4" fill="var(--acc)"/>
+    <text x="256" y="175" font-family="Golos Text, sans-serif" font-size="13" fill="var(--mute)">запись</text>
+  </svg></div>
+  <h1>Фильм о вашей семье</h1>
+  <p class="lead">Вы снимете документальный фильм о близком человеке. На телефон, шаг за шагом, без опыта в видео.</p>
+  <p class="mute">Сначала короткое знакомство: 6 карточек, около 5 минут.</p>
+</section>
+
+<section class="slide">
+  <div class="video"><div><div class="play"><b></b></div>Видео: знакомство с автором, 1–2 минуты<br><span class="note">Видео появится здесь</span></div></div>
+  <h2>Кто я</h2>
+  <p>Меня зовут Сергей Могутов. Я оператор, монтажёр, сценарист и режиссёр, в видео больше 20 лет.</p>
+  <p>Больше всего я люблю документальное кино. И однажды увидел, как этот жанр может быть полезен внутри собственной семьи. В этом приложении я передам вам метод, как создать фильм о своём роде.</p>
+</section>
+
+<section class="slide">
+  <h2>Зачем это нужно</h2>
+  <p class="big">Представьте фильм о вашем прадеде.</p>
+  <p>Его голос, лицо, жесты. Его истории, взгляд на жизнь, его память. Даже снятый на старый телефон, такой фильм был бы бесценным.</p>
+  <p>Сегодня вы можете сделать такой фильм для своих детей и внуков.</p>
+  <div class="box hot"><h3>Фильм Рода живой</h3><p class="mute">Его начнёте вы, а продолжат ваши потомки. В него всегда можно добавить новые интервью, фото и истории. О каждом родственнике можно снять свою серию.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Что такое документальный фильм</h2>
+  <div class="pair">
+    <div class="box"><h3>Художественный</h3><p class="mute">Вымысел и сценарий. Актёры, декорации, интерпретация.</p></div>
+    <div class="box hot"><h3>Документальный</h3><p class="mute">Реальность. Подлинные события, люди и факты.</p></div>
+  </div>
+  <p>По сути, каждый день мы смотрим свой собственный документальный фильм и снимаем его своими глазами. Прохожий прошёл, друг рассказал историю. Это просто реальность, какая она есть.</p>
+  <p>Разница лишь в том, что этот фильм не смонтирован.</p>
+</section>
+
+<section class="slide">
+  <h2>Это несложно</h2>
+  <p class="big">Записали одно интервью, и фильм уже существует.</p>
+  <p>Особый художественный подход не нужен. Это фильм для семьи, а не для фестиваля. Снимайте как получается: главное, что вы это делаете.</p>
+  <p class="mute">Дальше фильм можно улучшать по уровням:</p>
+  <ul class="levels">
+    <li><span>1</span>Записали интервью</li>
+    <li><span>2</span>Смонтировали, убрали лишнее</li>
+    <li><span>3</span>Добавили фото и подсъёмы</li>
+    <li><span>4</span>Добавили музыку и титры</li>
+    <li><span>5</span>Творческие кадры, звук, цвет</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Из чего состоит фильм</h2>
+  <div class="pair">
+    <div class="box hot"><h3>Интервью</h3><ul><li>голос человека</li><li>лицо, мимика, жесты</li><li>его история и память</li></ul></div>
+    <div class="box"><h3>Подсъёмы</h3><ul><li>старые фото и документы</li><li>вещи и детали</li><li>быт и места</li></ul></div>
+  </div>
+  <p>Пока звучит голос из интервью, на экране могут идти фото и кадры из жизни.</p>
+  <p><strong>Голос даёт смысл, а кадры дают ощущение жизни.</strong></p>
+</section>
+
+<section class="slide">
+  <h2>Как это будет</h2>
+  <ol class="path">
+    <li><b>1</b><div><strong>Моя семья</strong><small>Отметите родственников и выберете, о ком первый фильм</small></div></li>
+    <li><b>2</b><div><strong>Подготовка дома</strong><small>Техника, свет, звук, вопросы. Попробуете снять кого-то из домашних</small></div></li>
+    <li><b>3</b><div><strong>Съёмка</strong><small>Пойдёте по чек-листу, чтобы ничего не забыть, и запишете интервью</small></div></li>
+    <li><b>4</b><div><strong>Монтаж</strong><small>Соберёте из записи готовый фильм</small></div></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="done">
+    <h2>Начнём с вашей семьи</h2>
+    <p class="mute">Следующий раздел «Моя семья» сейчас в разработке.</p>
+  </div>
+</section>
+
+</main>
+
+<footer><button id="back" type="button" hidden>Назад</button><button id="next" type="button">Начать знакомство</button></footer>
+</div>
+
+<script>
+{
+const deck=document.getElementById('deck'),bars=document.getElementById('bars'),back=document.getElementById('back'),next=document.getElementById('next');
+const slides=[...deck.children],n=slides.length;
+const labels=['Начать знакомство','Далее','Далее','Далее','Далее','Далее','Начать: моя семья','В начало'];
+bars.innerHTML=slides.map(()=>'<i></i>').join('');
+let cur=0;
+const show=i=>{cur=i;[...bars.children].forEach((b,k)=>b.classList.toggle('on',k<=i));back.hidden=i===0;next.textContent=labels[i]||'Далее';try{localStorage.setItem('fr-intro',String(i))}catch(e){}};
+const go=i=>{i=Math.max(0,Math.min(n-1,i));slides[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'start',block:'nearest'});show(i)};
+next.addEventListener('click',()=>go(cur===n-1?0:cur+1));
+back.addEventListener('click',()=>go(cur-1));
+let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)show(i)},80)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+let s=0;try{s=+localStorage.getItem('fr-intro')||0}catch(e){}
+show(0);if(s>0&&s<n){requestAnimationFrame(()=>go(s))}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
