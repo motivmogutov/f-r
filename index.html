@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#191512">
+<meta name="theme-color" content="#262626">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Фильм Рода">
@@ -17,9 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#191512;--card:#241e1a;--ink:#f4ede3;--mute:#b8ab9c;--acc:#ff5a44;--sep:#d6a978;--line:#3a312a}
-:root[data-theme=light]{color-scheme:light;--bg:#f6f1ea;--card:#fffaf3;--ink:#1f1915;--mute:#6d6156;--acc:#e2412c;--sep:#a0703f;--line:#e3d8ca}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f6f1ea;--card:#fffaf3;--ink:#1f1915;--mute:#6d6156;--acc:#e2412c;--sep:#a0703f;--line:#e3d8ca}}
+:root{color-scheme:dark;--bg:#262626;--card:#f1e7dd;--card2:#e3d8c4;--cink:#1f1e1c;--cmute:#6b645a;--ink:#f1e7dd;--mute:#a59d91;--acc:#f1e7dd;--sep:#d5cdc2;--line:#3d3b38}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow:hidden}
@@ -37,26 +35,27 @@ h2{font-size:clamp(24px,6.6vw,32px)}
 p{margin:0;max-width:62ch}
 .lead{font-size:18px}
 .mute{color:var(--mute)}
-.art{width:100%;border-radius:18px;overflow:hidden;background:var(--card);flex:none}
+.art{width:100%;border-radius:18px;overflow:hidden;background:var(--card2);flex:none}
 .art svg{display:block;width:100%;height:auto}
-.video{aspect-ratio:16/9;border-radius:18px;background:var(--card);border:1px dashed var(--line);display:grid;place-items:center;text-align:center;padding:16px;color:var(--mute);flex:none}
-.play{width:56px;height:56px;border-radius:50%;background:var(--acc);display:grid;place-items:center;margin:0 auto 10px}
-.play b{width:0;height:0;border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.video{aspect-ratio:16/9;border-radius:18px;background:transparent;border:1px dashed var(--mute);display:grid;place-items:center;text-align:center;padding:16px;color:var(--mute);flex:none}
+.play{width:56px;height:56px;border-radius:50%;background:var(--card);display:grid;place-items:center;margin:0 auto 10px}
+.play b{width:0;height:0;border-left:18px solid var(--cink);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.box{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--line)}
+.box{background:var(--card);color:var(--cink);border-radius:14px;padding:14px}
+.box .mute,.box ul{color:var(--cmute)}
 .box h3{font:600 17px/1.2 "Golos Text",sans-serif;margin:0 0 6px}
-.box.hot{border-color:var(--acc)}
+.box.hot{background:var(--card2)}
 .box ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
-.big{font:700 22px/1.25 Unbounded,sans-serif;color:var(--acc);margin:0}
+.big{font:700 22px/1.25 Unbounded,sans-serif;color:var(--ink);margin:0}
 .levels{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
 .levels li{display:flex;align-items:center;gap:10px;font-size:15px}
 .levels span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 "Golos Text";background:var(--line)}
-.levels li:first-child span{background:var(--acc);color:#fff}
+.levels li:first-child span{background:var(--card);color:var(--cink)}
 .levels li:first-child{font-weight:600}
 .path{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
 .path li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding-bottom:14px;position:relative}
 .path li:not(:last-child)::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
-.path b{width:36px;height:36px;border-radius:50%;background:var(--card);border:2px solid var(--acc);display:grid;place-items:center;font:600 14px/1 "Golos Text"}
+.path b{width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--cink);border:0;display:grid;place-items:center;font:600 14px/1 "Golos Text"}
 .path strong{display:block;font-size:17px}
 .path small{color:var(--mute);font-size:14px}
 .note{font-size:13px;color:var(--mute)}
@@ -64,32 +63,32 @@ footer{display:flex;gap:10px;padding:12px 18px max(16px,env(safe-area-inset-bott
 button{font:600 16px/1 "Golos Text",sans-serif;min-height:52px;border-radius:14px;border:0;padding:0 18px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--sep);outline-offset:2px}
 #back{background:transparent;color:var(--ink);border:1px solid var(--line)}
-#next{flex:1;background:var(--acc);color:#fff}
+#next{flex:1;background:var(--card);color:var(--cink)}
 #back[hidden]{display:none}
 .done{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center;align-items:center}
 .view[hidden]{display:none}
 .skip{min-height:40px;padding:0 10px;background:transparent;color:var(--mute);font-weight:500;font-size:14px}
 .home{height:100%;max-width:520px;margin:0 auto;overflow-y:auto;padding:max(14px,env(safe-area-inset-top,0px)) 18px max(24px,env(safe-area-inset-bottom,0px))}
 .home header{padding:0 0 14px}
-.nextc{background:var(--acc);color:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px;margin-bottom:26px}
+.nextc{background:var(--card);color:var(--cink);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px;margin-bottom:26px}
 .nextc small{opacity:.85;font-size:14px}
-.nextc h2{color:#fff;font-size:clamp(22px,6vw,28px)}
+.nextc h2{color:var(--cink);font-size:clamp(22px,6vw,28px)}
 .nextc p{opacity:.92}
-.nextc button{background:#fff;color:#1f1915;margin-top:8px;align-self:flex-start}
+.nextc button{background:var(--cink);color:var(--card);margin-top:8px;align-self:flex-start}
 .stage{margin:0 0 18px}
 .stage h3{font:700 15px/1.2 Unbounded,sans-serif;margin:0 0 8px;color:var(--mute)}
-.step{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:500;min-height:56px}
+.step{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:500;min-height:56px}
 .step i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 "Golos Text";font-style:normal;border:2px solid var(--line);color:var(--mute)}
-.step.ok i{background:var(--sep);border-color:var(--sep);color:#1f1915}
-.step.cur{border-color:var(--acc)}
-.step.cur i{border-color:var(--acc);color:var(--acc)}
+.step.ok i{background:var(--sep);border-color:var(--sep);color:var(--cink)}
+.step.cur{border-color:var(--card);background:#302f2d}
+.step.cur i{border-color:var(--card);color:var(--card)}
 .step.fut{opacity:.55}
 .step span{flex:1}
 .step em{font-style:normal;font-size:13px;color:var(--mute)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5}
 .sheet[hidden]{display:none}
 .sheet>div{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 18px max(22px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
-.sheet .pri{background:var(--acc);color:#fff}
+.sheet .pri{background:var(--card);color:var(--cink)}
 .sheet .sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .demo{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
 .demo button{background:transparent;color:var(--mute);border:1px dashed var(--line);font-weight:500;font-size:15px}
@@ -120,9 +119,9 @@ button:focus-visible{outline:3px solid var(--sep);outline-offset:2px}
       <path d="M22 54 L0 144 M22 54 L44 144 M22 54 L22 144" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/>
       <rect x="-6" y="18" width="56" height="34" rx="6" fill="#20201f"/>
       <rect x="-2" y="22" width="48" height="26" rx="3" fill="#3d5466"/>
-      <circle cx="40" cy="27" r="3" fill="var(--acc)"/>
+      <circle cx="40" cy="27" r="3" fill="#c9504a"/>
     </g>
-    <circle cx="246" cy="170" r="4" fill="var(--acc)"/>
+    <circle cx="246" cy="170" r="4" fill="#c9bfae"/>
     <text x="256" y="175" font-family="Golos Text, sans-serif" font-size="13" fill="var(--mute)">запись</text>
   </svg></div>
   <h1>Фильм о вашей семье</h1>
