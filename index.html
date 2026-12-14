@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Фильм Рода</title>
-<meta name="claude:search" content="Прототип мобильного приложения для съёмки документального фильма о своей семье. Первый раздел — знакомство: несколько карточек, которые листаются по шагам, с прогрессом сверху и кнопками Назад и Далее. Тёмный экран в духе кинозала, иллюстрация героя у окна и телефона на штативе. После знакомства открывается главный экран с карточкой «Следующий шаг» и списком всех шагов пути с отметками прогресса. Похоже на онбординг и трекер курса в обучающем приложении.">
+<meta name="claude:search" content="Прототип мобильного приложения, которое по шагам ведёт человека к документальному фильму о близком. Знакомство из нескольких карточек, главный экран с карточкой следующего шага в рамке видоискателя и плёночной лентой прогресса, экраны шагов с видео, чек-листом и подробностями, справочник и нижние вкладки. Графитовый фон, бежевые карточки, засечный заголовочный шрифт. Похоже на пошаговый мастер или трекер курса.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,95 +15,146 @@
 <meta name="apple-mobile-web-app-title" content="Фильм Рода">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#262626;--card:#f1e7dd;--card2:#e3d8c4;--cink:#1f1e1c;--cmute:#6b645a;--ink:#f1e7dd;--mute:#a59d91;--acc:#f1e7dd;--sep:#d5cdc2;--line:#3d3b38}
+:root{color-scheme:dark;--bg:#262626;--raise:#2f2e2c;--paper:#f1e7dd;--sand:#e3d8c4;--stone:#d5cdc2;--ink:#1f1e1c;--inkm:#6b645a;--txt:#f1e7dd;--mute:#a59d91;--line:#3e3c39;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Golos Text",system-ui,sans-serif;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow:hidden}
-.app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-header{display:flex;align-items:center;gap:12px;padding:14px 18px 8px}
-.logo{font:700 15px/1 Unbounded,sans-serif;letter-spacing:.01em;white-space:nowrap}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--txt);font:16px/1.55 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:600 16px/1 var(--sans);min-height:52px;border-radius:12px;border:0;padding:0 20px;cursor:pointer;color:inherit;background:none}
+button:focus-visible,summary:focus-visible,label:focus-within{outline:2px solid var(--stone);outline-offset:3px}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.02;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(40px,11vw,54px)}
+h2{font-size:clamp(34px,9vw,44px)}
+p{margin:0;max-width:60ch}
+.mute{color:var(--mute)}
+.view{flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.scroll{flex:1;overflow-y:auto;padding:0 20px 28px}
+.btn{background:var(--paper);color:var(--ink);width:100%}
+.btn.dark{background:var(--ink);color:var(--paper);width:auto}
+.ghost{border:1px solid var(--line);color:var(--txt)}
+
+/* видоискатель: уголки рамки */
+.vf{position:relative;padding:22px}
+.vf::before,.vf::after,.vf>.c1,.vf>.c2{content:"";position:absolute;width:18px;height:18px;border:2px solid currentColor;opacity:.55}
+.vf::before{top:8px;left:8px;border-right:0;border-bottom:0}
+.vf::after{top:8px;right:8px;border-left:0;border-bottom:0}
+.vf>.c1{bottom:8px;left:8px;border-right:0;border-top:0}
+.vf>.c2{bottom:8px;right:8px;border-left:0;border-top:0}
+
+/* плёнка-прогресс */
+.film{display:flex;gap:3px;background:#1b1a19;padding:7px 6px;border-radius:4px;position:relative}
+.film::before,.film::after{content:"";position:absolute;left:6px;right:6px;height:3px;background:repeating-linear-gradient(90deg,#4a4744 0 5px,transparent 5px 10px)}
+.film::before{top:2px}.film::after{bottom:2px}
+.film i{flex:1;height:20px;border-radius:2px;background:#33312f;margin:3px 0}
+.film i.ok{background:var(--stone)}
+.film i.cur{background:transparent;box-shadow:inset 0 0 0 1.5px var(--paper)}
+
+/* знакомство */
+.ihead{display:flex;align-items:center;gap:14px;padding:calc(var(--top) + 14px) 20px 10px}
+.logo{font:700 22px/1 var(--serif);white-space:nowrap}
 .bars{flex:1;display:flex;gap:4px}
-.bars i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
-.bars i.on{background:var(--acc)}
+.bars i{flex:1;height:3px;border-radius:2px;background:var(--line)}
+.bars i.on{background:var(--paper)}
+.skip{min-height:40px;padding:0 4px;color:var(--mute);font-weight:500;font-size:15px}
 .deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:8px 18px 24px;display:flex;flex-direction:column;gap:16px}
-h1,h2{font:700 clamp(28px,8vw,40px)/1.05 Unbounded,sans-serif;margin:0}
-h2{font-size:clamp(24px,6.6vw,32px)}
-p{margin:0;max-width:62ch}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:10px 20px 24px;display:flex;flex-direction:column;gap:16px}
 .lead{font-size:18px}
-.mute{color:var(--mute)}
-.art{width:100%;border-radius:18px;overflow:hidden;background:var(--card2);flex:none}
+.art{border-radius:16px;overflow:hidden;background:var(--sand);flex:none}
 .art svg{display:block;width:100%;height:auto}
-.video{aspect-ratio:16/9;border-radius:18px;background:transparent;border:1px dashed var(--mute);display:grid;place-items:center;text-align:center;padding:16px;color:var(--mute);flex:none}
-.play{width:56px;height:56px;border-radius:50%;background:var(--card);display:grid;place-items:center;margin:0 auto 10px}
-.play b{width:0;height:0;border-left:18px solid var(--cink);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.video{aspect-ratio:16/9;border-radius:14px;background:var(--raise);color:var(--mute);display:grid;place-items:center;text-align:center;flex:none;font-size:15px}
+.play{width:54px;height:54px;border-radius:50%;background:var(--paper);display:grid;place-items:center;margin:0 auto 10px}
+.play b{width:0;height:0;border-left:16px solid var(--ink);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.box{background:var(--card);color:var(--cink);border-radius:14px;padding:14px}
-.box .mute,.box ul{color:var(--cmute)}
-.box h3{font:600 17px/1.2 "Golos Text",sans-serif;margin:0 0 6px}
-.box.hot{background:var(--card2)}
-.box ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
-.big{font:700 22px/1.25 Unbounded,sans-serif;color:var(--ink);margin:0}
-.levels{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
-.levels li{display:flex;align-items:center;gap:10px;font-size:15px}
-.levels span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 "Golos Text";background:var(--line)}
-.levels li:first-child span{background:var(--card);color:var(--cink)}
-.levels li:first-child{font-weight:600}
-.path{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
-.path li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding-bottom:14px;position:relative}
-.path li:not(:last-child)::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
-.path b{width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--cink);border:0;display:grid;place-items:center;font:600 14px/1 "Golos Text"}
+.box{background:var(--paper);color:var(--ink);border-radius:14px;padding:14px}
+.box.hot{background:var(--sand)}
+.box h3{font:600 17px/1.2 var(--sans);margin:0 0 6px}
+.box .mute,.box ul{color:var(--inkm)}
+.box ul{margin:0;padding-left:18px;font-size:15px}
+.big{font:700 30px/1.08 var(--serif)}
+.levels{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.levels li{display:flex;align-items:center;gap:12px;font-size:15px}
+.levels span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--sans);border:1px solid var(--line)}
+.levels li:first-child span{background:var(--paper);color:var(--ink);border:0}
+.path{margin:0;padding:0;list-style:none}
+.path li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.path li:not(:last-child)::before{content:"";position:absolute;left:16px;top:34px;bottom:0;width:1px;background:var(--line)}
+.path b{width:34px;height:34px;border-radius:50%;background:var(--paper);color:var(--ink);display:grid;place-items:center;font:600 14px/1 var(--sans)}
 .path strong{display:block;font-size:17px}
 .path small{color:var(--mute);font-size:14px}
 .note{font-size:13px;color:var(--mute)}
-footer{display:flex;gap:10px;padding:12px 18px max(16px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
-button{font:600 16px/1 "Golos Text",sans-serif;min-height:52px;border-radius:14px;border:0;padding:0 18px;cursor:pointer}
-button:focus-visible{outline:3px solid var(--sep);outline-offset:2px}
-#back{background:transparent;color:var(--ink);border:1px solid var(--line)}
-#next{flex:1;background:var(--card);color:var(--cink)}
-#back[hidden]{display:none}
-.done{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center;align-items:center}
-.view[hidden]{display:none}
-.skip{min-height:40px;padding:0 10px;background:transparent;color:var(--mute);font-weight:500;font-size:14px}
-.home{height:100%;max-width:520px;margin:0 auto;overflow-y:auto;padding:max(14px,env(safe-area-inset-top,0px)) 18px max(24px,env(safe-area-inset-bottom,0px))}
-.home header{padding:0 0 14px}
-.nextc{background:var(--card);color:var(--cink);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px;margin-bottom:26px}
-.nextc small{opacity:.85;font-size:14px}
-.nextc h2{color:var(--cink);font-size:clamp(22px,6vw,28px)}
-.nextc p{opacity:.92}
-.nextc button{background:var(--cink);color:var(--card);margin-top:8px;align-self:flex-start}
-.stage{margin:0 0 18px}
-.stage h3{font:700 15px/1.2 Unbounded,sans-serif;margin:0 0 8px;color:var(--mute)}
-.step{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:500;min-height:56px}
-.step i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 "Golos Text";font-style:normal;border:2px solid var(--line);color:var(--mute)}
-.step.ok i{background:var(--sep);border-color:var(--sep);color:var(--cink)}
-.step.cur{border-color:var(--card);background:#302f2d}
-.step.cur i{border-color:var(--card);color:var(--card)}
-.step.fut{opacity:.55}
-.step span{flex:1}
-.step em{font-style:normal;font-size:13px;color:var(--mute)}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5}
-.sheet[hidden]{display:none}
-.sheet>div{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 18px max(22px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
-.sheet .pri{background:var(--card);color:var(--cink)}
-.sheet .sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.demo{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
-.demo button{background:transparent;color:var(--mute);border:1px dashed var(--line);font-weight:500;font-size:15px}
-@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}.bars i{transition:none}}
+.ifoot{display:flex;gap:10px;padding:12px 20px calc(var(--bot) + 14px)}
+.ifoot .btn{flex:1}
+.ifoot [hidden]{display:none}
+.done{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+
+/* главная */
+.hhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:calc(var(--top) + 16px) 20px 14px}
+.hhead small{color:var(--mute);font-size:14px}
+.next{background:var(--paper);color:var(--ink);border-radius:18px;margin:16px 0 30px}
+.next .vf{color:var(--ink);display:flex;flex-direction:column;gap:10px;padding:30px 26px 26px}
+.next small{color:var(--inkm);font-size:15px}
+.next h2{font-size:clamp(34px,9.4vw,44px)}
+.next p{color:var(--inkm)}
+.next .btn{margin-top:10px;align-self:flex-start}
+.stage{margin:0 0 22px}
+.stage h3{font:600 15px/1.2 var(--sans);color:var(--mute);margin:0 0 10px}
+.row{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border-radius:0;padding:12px 2px;border-bottom:1px solid var(--line);font-weight:500;min-height:58px}
+.row i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--sans);font-style:normal;border:1px solid var(--line);color:var(--mute)}
+.row.ok i{background:var(--stone);border-color:var(--stone);color:var(--ink)}
+.row.cur i{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.row.fut span{color:var(--mute)}
+.row span{flex:1}
+.row em{font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap}
+.demo{margin-top:26px;display:flex;flex-direction:column;gap:8px}
+.demo button{border:1px dashed var(--line);color:var(--mute);font-weight:500;font-size:15px}
+
+/* шаг */
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(var(--top) + 8px) 12px 8px}
+.shead button{min-height:44px;padding:0 8px;font-weight:500;color:var(--mute)}
+.shead span{color:var(--mute);font-size:14px;padding-right:8px}
+.sbody{display:flex;flex-direction:column;gap:18px;padding-top:6px}
+.sbody .film{margin-bottom:6px}
+.svid{color:var(--paper)}
+.svid .video{background:transparent;color:var(--mute)}
+.checks{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.checks label{display:flex;gap:14px;align-items:flex-start;background:var(--raise);border-radius:12px;padding:14px;cursor:pointer;line-height:1.4}
+.checks input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:1.5px solid var(--stone);border-radius:6px;display:grid;place-items:center}
+.checks input:checked{background:var(--paper);border-color:var(--paper)}
+.checks input:checked::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line)}
+.count{font-size:14px;color:var(--mute)}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:16px 2px;font-weight:600;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-weight:400;font-size:22px;line-height:1;color:var(--mute)}
+details[open] summary::after{content:"−"}
+.more{padding:0 2px 18px;display:flex;flex-direction:column;gap:10px;color:var(--stone)}
+.more ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.sfoot{padding:12px 20px calc(var(--bot) + 12px);border-top:1px solid var(--line)}
+
+/* справочник */
+.ref h1{font-size:clamp(36px,10vw,48px);margin:6px 0 20px}
+
+/* вкладки */
+.tabs[hidden]{display:none}
+.tabs{display:flex;width:100%;max-width:560px;margin:0 auto;border-top:1px solid var(--line);padding-bottom:var(--bot);background:var(--bg)}
+.tabs button{flex:1;min-height:58px;border-radius:0;font-weight:500;font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tabs button[aria-current=page]{color:var(--paper)}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="app view" id="intro">
-<header><div class="logo">Фильм Рода</div><div class="bars" id="bars"></div><button type="button" id="skip" class="skip">Пропустить</button></header>
-
+<div class="view" id="intro">
+<div class="ihead"><div class="logo">Фильм Рода</div><div class="bars" id="bars"></div><button type="button" class="skip" id="skip">Пропустить</button></div>
 <main class="deck" id="deck">
 
 <section class="slide">
   <div class="art"><svg viewBox="0 0 400 230" role="img" aria-label="Пожилая женщина сидит у окна, напротив телефон на штативе снимает интервью">
-    <rect width="400" height="230" fill="var(--card)"/>
+    <rect width="400" height="230" fill="var(--sand)"/>
     <rect x="34" y="24" width="120" height="150" rx="6" fill="#f2d8a8"/>
     <rect x="34" y="24" width="120" height="150" rx="6" fill="none" stroke="#6b4a32" stroke-width="6"/>
     <path d="M94 24v150M34 99h120" stroke="#6b4a32" stroke-width="5"/>
@@ -116,13 +167,13 @@ button:focus-visible{outline:3px solid var(--sep);outline-offset:2px}
     <path d="M92 104 Q94 94 102 92" stroke="#c9c2bb" stroke-width="3" fill="none"/>
     <path d="M118 160 Q128 168 140 164" stroke="#e8b994" stroke-width="7" stroke-linecap="round" fill="none"/>
     <g transform="translate(286 86)">
-      <path d="M22 54 L0 144 M22 54 L44 144 M22 54 L22 144" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M22 54 L0 144 M22 54 L44 144 M22 54 L22 144" stroke="#6b645a" stroke-width="4" stroke-linecap="round"/>
       <rect x="-6" y="18" width="56" height="34" rx="6" fill="#20201f"/>
       <rect x="-2" y="22" width="48" height="26" rx="3" fill="#3d5466"/>
       <circle cx="40" cy="27" r="3" fill="#c9504a"/>
     </g>
     <circle cx="246" cy="170" r="4" fill="#c9bfae"/>
-    <text x="256" y="175" font-family="Golos Text, sans-serif" font-size="13" fill="var(--mute)">запись</text>
+    <text x="256" y="175" font-family="Golos Text, sans-serif" font-size="13" fill="#6b645a">запись</text>
   </svg></div>
   <h1>Фильм о вашей семье</h1>
   <p class="lead">Вы снимете документальный фильм о близком человеке. На телефон, шаг за шагом, без опыта в видео.</p>
@@ -197,82 +248,148 @@ button:focus-visible{outline:3px solid var(--sep);outline-offset:2px}
 
 </main>
 
-<footer><button id="back" type="button" hidden>Назад</button><button id="next" type="button">Начать знакомство</button></footer>
+<div class="ifoot"><button id="back" type="button" class="ghost" hidden>Назад</button><button id="next" type="button" class="btn">Начать знакомство</button></div>
 </div>
 
-<div class="home view" id="home" hidden>
-<header><div class="logo">Фильм Рода</div></header>
-<section class="nextc" id="nextc"></section>
+<div class="view" id="home" hidden>
+<div class="scroll">
+<div class="hhead"><div class="logo">Фильм Рода</div><small id="hcount"></small></div>
+<div class="film" id="hfilm" aria-hidden="true"></div>
+<section class="next" id="next-card"></section>
 <div id="path"></div>
-<div class="demo"><p class="note">Только для прототипа: посмотреть экран глазами разных людей.</p>
-<button type="button" id="d0">Как новичок (сбросить прогресс)</button>
-<button type="button" id="d1">Как будто прошёл 4 шага</button></div>
+<div class="demo"><p class="note">Только для прототипа: посмотреть главную глазами разных людей.</p>
+<button type="button" id="d0">Как новичок</button>
+<button type="button" id="d1">Как будто пройдено 4 шага</button></div>
+</div>
 </div>
 
-<div class="sheet" id="sheet" hidden><div>
-<h2 id="sh-t"></h2><p class="mute" id="sh-p"></p>
-<button type="button" class="pri" id="sh-ok">Отметить пройденным</button>
-<button type="button" class="sec" id="sh-x">Закрыть</button>
+<div class="view" id="step" hidden>
+<div class="shead"><button type="button" id="s-back">‹ Главная</button><span id="s-num"></span></div>
+<div class="scroll"><div class="sbody">
+<div class="film" id="sfilm" aria-hidden="true"></div>
+<h2 id="s-title"></h2>
+<p class="lead" id="s-lead"></p>
+<div class="svid vf"><span class="c1"></span><span class="c2"></span><div class="video"><div><div class="play"><b></b></div><span id="s-vid"></span><br><span class="note">Видео появится здесь</span></div></div></div>
+<div><p class="count" id="s-count"></p></div>
+<ul class="checks" id="s-checks"></ul>
+<details id="s-det"><summary>Подробнее</summary><div class="more" id="s-more"></div></details>
 </div></div>
+<div class="sfoot"><button type="button" class="btn" id="s-done"></button></div>
+</div>
 
+<div class="view ref" id="ref" hidden>
+<div class="scroll">
+<div class="hhead"><div class="logo">Фильм Рода</div></div>
+<h1>Справочник</h1>
+<div id="reflist"></div>
+</div>
+</div>
 
+<nav class="tabs" id="tabs">
+<button type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 6v12M17 6v12"/></svg>Мой фильм</button>
+<button type="button" data-tab="ref"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h6"/></svg>Справочник</button>
+</nav>
 <script>
 {
 const $=id=>document.getElementById(id);
-const STAGES=[
- {t:'Начало',s:[{id:'intro',n:'Знакомство',d:'5 минут'}]},
- {t:'Подготовка дома',s:[
-  {id:'tech',n:'Техника: что у тебя есть',d:'3 минуты'},
-  {id:'agree',n:'Договорись с героем',d:'5 минут'},
-  {id:'quest',n:'Выбери вопросы',d:'15 минут'},
-  {id:'learn',n:'Научись снимать: свет, звук, кадр',d:'20 минут'},
-  {id:'rehearse',n:'Репетиция на ком-то из домашних',d:'15 минут'}]},
- {t:'Съёмка',s:[
-  {id:'set',n:'На месте: чек-лист перед записью',d:'15 минут'},
-  {id:'interview',n:'Интервью',d:'1–2 часа'},
-  {id:'broll',n:'Фото и вещи героя',d:'30 минут'}]},
- {t:'Монтаж',s:[{id:'edit',n:'Смонтируй фильм',d:'по уровням'}]}];
-const ALL=STAGES.flatMap(g=>g.s);
-let done=[];
-const load=()=>{try{done=JSON.parse(localStorage.getItem('fr-done')||'[]')}catch(e){done=[]}};
-const save=()=>{try{localStorage.setItem('fr-done',JSON.stringify(done))}catch(e){}};
-const nextStep=()=>ALL.find(x=>!done.includes(x.id));
+const STAGES=['Начало','Подготовка дома','Съёмка','Монтаж'];
+const STEPS=[
+{id:'intro',st:0,t:'Знакомство',d:'5 минут'},
+{id:'tech',st:1,t:'Соберите технику',d:'5 минут',lead:'Вам хватит телефона. Главное, чем записать звук: он важнее картинки.',vid:'Какая техника нужна',
+ items:['Телефон, на котором свободно хотя бы 20 ГБ','Чем писать звук: петличка, наушники с микрофоном на втором телефоне или второй телефон как диктофон','На что поставить телефон: штатив или стопка книг'],
+ more:'<p>Звук по качеству, от лучшего к худшему:</p><ul><li>Беспроводная или проводная петличка.</li><li>Микрофон от проводной гарнитуры, прицепленный к одежде, и диктофон на втором телефоне.</li><li>Второй телефон с диктофоном рядом с героем, микрофоном к нему.</li><li>Тот же телефон, что снимает. Только в крайнем случае, на расстоянии 1–1,5 метра.</li></ul>'},
+{id:'agree',st:1,t:'Договоритесь с героем',d:'5 минут',lead:'Это просто разговор с родным человеком. Чем меньше официоза, тем живее фильм.',vid:'Как предложить съёмку',
+ items:['Объяснили, зачем это: сохранить его истории для семьи','Сказали, о чём примерно будете говорить','Предупредили, что это займёт 1–2 часа','Выбрали день и светлое время суток'],
+ more:'<p>Лучше снимать у героя дома: там ему спокойно. Начинайте днём, чтобы закончить до темноты: дневной свет самый выгодный.</p>'},
+{id:'quest',st:1,t:'Выберите вопросы',d:'15 минут',lead:'Люди разные: кто-то расскажет всё сам, а кого-то придётся раскрывать вопросами.',vid:'Как подобрать вопросы',
+ items:['Отметили вопросы, которые откликаются','Переформулировали их под своего героя','Первым поставили «Где и когда ты родился?»','Распечатали список'],
+ more:'<p>Не все вопросы подойдут человеку другого поколения. Если герой сам ответил на вопрос из списка, просто пропустите его.</p>'},
+{id:'learn',st:1,t:'Научитесь снимать',d:'20 минут',lead:'Свет, звук и кадр. Посмотрите уроки дома, а на съёмке останется только пройти по чек-листу.',vid:'Свет, звук и кадр',
+ items:['Свет: место у окна, окно сбоку, остальной свет выключен','Звук: микрофон близко к герою, вокруг тишина','Кадр: телефон горизонтально на уровне плеч героя','Настройки: авиарежим, 4K или Full HD, 24 кадра'],
+ more:'<ul><li>Не снимайте против окна: будет силуэт.</li><li>Посадите героя не вплотную к стене, чтобы у кадра была глубина.</li><li>Средний план: от середины груди до макушки, немного воздуха над головой.</li><li>Глаза примерно на верхней линии третей.</li><li>Если света достаточно, экспозиция −0,7.</li></ul>'},
+{id:'rehearse',st:1,t:'Репетиция дома',d:'15 минут',lead:'Снимите минуту с кем-то из домашних. Так на съёмке с героем вы уже не будете волноваться.',vid:'Как провести репетицию',
+ items:['Посадили человека у окна и поставили телефон','Записали звук так, как будете писать на съёмке','Сняли 1 минуту разговора','Пересмотрели: голос слышно, лицо светлое, горизонт ровный']},
+{id:'set',st:2,t:'На месте, до записи',d:'15 минут',lead:'Пройдите по списку перед тем, как включить запись. Так ничего не забудется.',vid:'Подготовка площадки',
+ items:['Выбрали место у окна, герой не у стены','Выключили верхний и остальной свет','Телефон на штативе, сбоку от вас, не со стороны окна','Авиарежим включён, энергосбережение выключено','Микрофон на герое, звук проверен','Кондиционер и шумная техника выключены, домашние предупреждены','Сняли тест 10 секунд и пересмотрели'],
+ more:'<p>Вы сидите рядом с камерой, ближе к окну. Герой смотрит на вас, не в камеру: вы слушатель, камера невидимый свидетель.</p>'},
+{id:'interview',st:2,t:'Интервью',d:'1–2 часа',lead:'Это не допрос и не экзамен, а разговор. Ваша задача сохранить живую память человека.',vid:'Как вести интервью',
+ items:['Дали герою воды, 5–10 минут поговорили о простом','Включили запись и только через 5–10 секунд начали','Слушаете и смотрите на человека, а не в телефон','Не боитесь пауз и идёте за историей','Делаете перерыв каждые 40–60 минут','В конце оставили 5–10 секунд тишины','Поблагодарили и сразу скопировали файлы в 2–3 места'],
+ more:'<p>Переводите общее в конкретное. «Было трудно» → «Расскажи про какой-нибудь конкретный день». «Мы были бедные» → «Что вы ели обычно? Что носили?»</p><p>Не перебивайте, не спорьте и не поправляйте, даже если помните иначе. Если человек плачет, не останавливайте запись, просто будьте рядом.</p>'},
+{id:'broll',st:2,t:'Фото и вещи героя',d:'30 минут',lead:'Пока звучит голос, на экране могут идти фото и кадры из жизни. Снимите больше, чем кажется нужным.',vid:'Как снимать подсъёмы',
+ items:['Старые фотографии: детство, свадьба, молодость','Документы, письма, грамоты','Награды, украшения, предметы быта','Руки героя за делом: готовит, вяжет, листает альбом'],
+ more:'<ul><li>Каждый кадр минимум 10 секунд без движения.</li><li>Фото и документы снимайте сверху, свет от окна сбоку.</li><li>Можно попросить героя показать вещь и рассказать о ней.</li></ul>'},
+{id:'edit',st:3,t:'Смонтируйте фильм',d:'по уровням',lead:'Обрезанное интервью уже фильм. Остальное можно добавлять постепенно.',vid:'Монтаж по уровням',
+ items:['Уровень 2: обрезали интервью, убрали лишнее','Уровень 3: положили фото и подсъёмы поверх голоса','Уровень 4: добавили музыку и титры','Показали фильм семье']}
+];
+const N=STEPS.length-1;
+let done=[],checks={};
+try{done=JSON.parse(localStorage.getItem('fr-done')||'[]');checks=JSON.parse(localStorage.getItem('fr-checks')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('fr-done',JSON.stringify(done));localStorage.setItem('fr-checks',JSON.stringify(checks))}catch(e){}};
+const nextStep=()=>STEPS.find(x=>!done.includes(x.id));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const views=['intro','home','step','ref'];
+const showView=v=>{views.forEach(x=>$(x).hidden=x!==v);$('tabs').hidden=v==='intro'||v==='step';[...$('tabs').children].forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===v))};
+const film=el=>{const nx=nextStep();el.innerHTML=STEPS.slice(1).map(x=>'<i class="'+(done.includes(x.id)?'ok':(nx&&nx.id===x.id?'cur':''))+'"></i>').join('')};
 
 /* знакомство */
-const deck=$('deck'),bars=$('bars'),back=$('back'),next=$('next');
+const deck=$('deck'),bars=$('bars'),back=$('back'),nextB=$('next');
 const slides=[...deck.children],n=slides.length;
 const labels=['Начать знакомство','Далее','Далее','Далее','Далее','Далее','Далее','На главную'];
 bars.innerHTML=slides.map(()=>'<i></i>').join('');
 let cur=0;
-const show=i=>{cur=i;[...bars.children].forEach((b,k)=>b.classList.toggle('on',k<=i));back.hidden=i===0;next.textContent=labels[i]||'Далее'};
+const show=i=>{cur=i;[...bars.children].forEach((b,k)=>b.classList.toggle('on',k<=i));back.hidden=i===0;nextB.textContent=labels[i]||'Далее'};
 const go=i=>{i=Math.max(0,Math.min(n-1,i));slides[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'start',block:'nearest'});show(i)};
-next.addEventListener('click',()=>{if(cur===n-1){if(!done.includes('intro'))done.push('intro');save();openHome()}else go(cur+1)});
+const finishIntro=()=>{if(!done.includes('intro'))done.push('intro');save();openHome()};
+nextB.addEventListener('click',()=>cur===n-1?finishIntro():go(cur+1));
 back.addEventListener('click',()=>go(cur-1));
-$('skip').addEventListener('click',()=>{if(!done.includes('intro'))done.push('intro');save();openHome()});
-let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)show(i)},80)});
+$('skip').addEventListener('click',finishIntro);
+let tm;deck.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)show(i)},80)});
 document.addEventListener('keydown',e=>{if($('intro').hidden)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
-const openIntro=()=>{$('home').hidden=true;$('intro').hidden=false;deck.scrollLeft=0;show(0)};
+const openIntro=()=>{showView('intro');deck.scrollLeft=0;show(0)};
 
 /* главная */
-const openHome=()=>{$('intro').hidden=true;$('home').hidden=false;renderHome()};
-const renderHome=()=>{
- const nx=nextStep(),num=nx?ALL.indexOf(nx):0;
- $('nextc').innerHTML=nx?
-  '<small>'+(done.length?'Продолжить':'С чего начать')+' · шаг '+num+' из '+(ALL.length-1)+'</small><h2>'+nx.n+'</h2><p>'+nx.d+'</p><button type="button" id="go">'+(done.length?'Продолжить':'Начать')+'</button>':
-  '<small>Путь пройден</small><h2>Фильм готов</h2><p>Покажите его семье.</p>';
- let k=0;
- $('path').innerHTML=STAGES.map(g=>'<div class="stage"><h3>'+g.t+'</h3>'+g.s.map(x=>{const i=k++,c=done.includes(x.id)?'ok':(nx&&x.id===nx.id?'cur':'fut');return '<button type="button" class="step '+c+'" data-id="'+x.id+'"><i>'+(c==='ok'?'✓':(i===0?'•':i))+'</i><span>'+x.n+'</span><em>'+x.d+'</em></button>'}).join('')+'</div>').join('');
- const b=$('go');if(b)b.addEventListener('click',()=>openStep(nx.id));
+const rowHtml=(x,nx)=>{const i=STEPS.indexOf(x),c=done.includes(x.id)?'ok':(nx&&nx.id===x.id?'cur':'fut');return '<button type="button" class="row '+c+'" data-id="'+x.id+'"><i>'+(c==='ok'?'✓':(i||'·'))+'</i><span>'+esc(x.t)+'</span><em>'+esc(x.d)+'</em></button>'};
+const openHome=()=>{
+ showView('home');
+ const nx=nextStep(),k=done.filter(id=>id!=='intro').length;
+ $('hcount').textContent=k+' из '+N+' шагов';
+ film($('hfilm'));
+ $('next-card').innerHTML=nx?'<div class="vf"><span class="c1"></span><span class="c2"></span><small>'+(nx.id==='intro'?'Начните отсюда':'Следующий шаг '+STEPS.indexOf(nx))+'</small><h2>'+esc(nx.t)+'</h2><p>'+esc(nx.d)+'</p><button type="button" class="btn dark" id="go">'+(k?'Продолжить':'Начать')+'</button></div>':'<div class="vf"><span class="c1"></span><span class="c2"></span><small>Все шаги пройдены</small><h2>Фильм готов</h2><p>Покажите его семье. Его всегда можно доснять и улучшить.</p></div>';
+ $('path').innerHTML=STAGES.map((s,si)=>'<div class="stage"><h3>'+s+'</h3>'+STEPS.filter(x=>x.st===si).map(x=>rowHtml(x,nx)).join('')+'</div>').join('');
+ const g=$('go');if(g)g.addEventListener('click',()=>openStep(nx.id));
+ $('home').querySelector('.scroll').scrollTop=0;
 };
-$('path').addEventListener('click',e=>{const b=e.target.closest('.step');if(b)openStep(b.dataset.id)});
-let sel=null;
-const openStep=id=>{if(id==='intro'){openIntro();return}sel=id;const x=ALL.find(s=>s.id===id);$('sh-t').textContent=x.n;$('sh-p').textContent='Этот шаг ещё в разработке. Чтобы посмотреть, как меняется главный экран, отметьте его пройденным.';$('sh-ok').hidden=done.includes(id);$('sheet').hidden=false};
-$('sh-x').addEventListener('click',()=>{$('sheet').hidden=true});
-$('sh-ok').addEventListener('click',()=>{if(sel&&!done.includes(sel))done.push(sel);save();$('sheet').hidden=true;renderHome()});
-$('d0').addEventListener('click',()=>{done=[];save();openIntro()});
-$('d1').addEventListener('click',()=>{done=ALL.slice(0,5).map(x=>x.id);save();renderHome()});
+const onRow=e=>{const b=e.target.closest('.row');if(b)openStep(b.dataset.id)};
+$('path').addEventListener('click',onRow);$('reflist').addEventListener('click',onRow);
 
-load();
+/* шаг */
+let sel=null,from='home';
+const openStep=id=>{
+ if(id==='intro'){openIntro();return}
+ from=$('ref').hidden?'home':'ref';
+ sel=STEPS.find(x=>x.id===id);const i=STEPS.indexOf(sel);
+ showView('step');film($('sfilm'));
+ $('s-num').textContent='Шаг '+i+' из '+N;
+ $('s-title').textContent=sel.t;$('s-lead').textContent=sel.lead||'';$('s-vid').textContent='Видео: '+(sel.vid||sel.t);
+ const got=checks[id]||[];
+ $('s-checks').innerHTML=(sel.items||[]).map((t,k)=>'<li><label><input type="checkbox" data-k="'+k+'"'+(got.includes(k)?' checked':'')+'><span>'+esc(t)+'</span></label></li>').join('');
+ $('s-det').hidden=!sel.more;$('s-det').open=false;$('s-more').innerHTML=sel.more||'';
+ updCount();
+ $('s-done').textContent=done.includes(id)?(i<N?'Следующий шаг':'На главную'):(i<N?'Готово, следующий шаг':'Готово');
+ $('step').querySelector('.scroll').scrollTop=0;
+};
+const updCount=()=>{const t=(sel.items||[]).length,c=(checks[sel.id]||[]).length;$('s-count').textContent=t?'Отмечено '+c+' из '+t:''};
+$('s-checks').addEventListener('change',e=>{const k=+e.target.dataset.k;let a=checks[sel.id]||[];a=e.target.checked?[...new Set([...a,k])]:a.filter(x=>x!==k);checks[sel.id]=a;save();updCount()});
+$('s-back').addEventListener('click',()=>from==='ref'?openRef():openHome());
+$('s-done').addEventListener('click',()=>{if(!done.includes(sel.id))done.push(sel.id);save();const i=STEPS.indexOf(sel);if(i<N)openStep(STEPS[i+1].id);else openHome()});
+
+/* справочник */
+const openRef=()=>{showView('ref');$('reflist').innerHTML=STAGES.map((s,si)=>'<div class="stage"><h3>'+s+'</h3>'+STEPS.filter(x=>x.st===si).map(x=>'<button type="button" class="row" data-id="'+x.id+'"><i>'+(STEPS.indexOf(x)||'·')+'</i><span>'+esc(x.t)+'</span><em>'+esc(x.d)+'</em></button>').join('')+'</div>').join('')};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.tab==='ref'?openRef():openHome()});
+
+$('d0').addEventListener('click',()=>{done=[];checks={};save();openIntro()});
+$('d1').addEventListener('click',()=>{done=STEPS.slice(0,5).map(x=>x.id);save();openHome()});
+
 if(done.includes('intro'))openHome();else openIntro();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
