@@ -23,7 +23,7 @@ html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--txt);font:17px/1.55 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:600 17px/1 var(--sans);min-height:56px;border-radius:12px;border:0;padding:0 20px;cursor:pointer;color:inherit;background:none}
 button:focus-visible,summary:focus-visible,label:focus-within{outline:2px solid var(--stone);outline-offset:3px}
-h1,h2{font-family:var(--serif);font-weight:700;line-height:1.02;margin:0;letter-spacing:-.01em}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
 h1{font-size:40px}
 h2{font-size:34px}
 p{margin:0;max-width:60ch}
@@ -91,7 +91,7 @@ p{margin:0;max-width:60ch}
 .done{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
 
 /* главная */
-.hhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:calc(var(--top) + 16px) 20px 14px}
+.hhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:calc(var(--top) + 16px) 0 16px}
 .hhead small{color:var(--mute);font-size:14px}
 .next{background:var(--paper);color:var(--ink);border-radius:18px;margin:16px 0 30px}
 .next .vf{color:var(--ink);display:flex;flex-direction:column;gap:10px;padding:30px 26px 26px}
@@ -101,7 +101,7 @@ p{margin:0;max-width:60ch}
 .next .btn{margin-top:10px;align-self:flex-start}
 .stage{margin:0 0 22px}
 .stage h3{font:600 15px/1.2 var(--sans);color:var(--mute);margin:0 0 10px}
-.row{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border-radius:0;padding:12px 2px;border-bottom:1px solid var(--line);font-weight:500;min-height:58px}
+.row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border-radius:0;padding:12px 0;border-bottom:1px solid var(--line);font-weight:500;min-height:58px}
 .row i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--sans);font-style:normal;border:1px solid var(--line);color:var(--mute)}
 .row.ok i{background:var(--stone);border-color:var(--stone);color:var(--ink)}
 .row.cur i{background:var(--paper);border-color:var(--paper);color:var(--ink)}
