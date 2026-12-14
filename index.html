@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Фильм Рода</title>
-<meta name="claude:search" content="Прототип мобильного приложения для съёмки документального фильма о своей семье. Первый раздел — знакомство: несколько карточек, которые листаются по шагам, с прогрессом сверху и кнопками Назад и Далее. Тёмный экран в духе кинозала, иллюстрация героя у окна и телефона на штативе. Похоже на онбординг обучающего приложения.">
+<meta name="claude:search" content="Прототип мобильного приложения для съёмки документального фильма о своей семье. Первый раздел — знакомство: несколько карточек, которые листаются по шагам, с прогрессом сверху и кнопками Назад и Далее. Тёмный экран в духе кинозала, иллюстрация героя у окна и телефона на штативе. После знакомства открывается главный экран с карточкой «Следующий шаг» и списком всех шагов пути с отметками прогресса. Похоже на онбординг и трекер курса в обучающем приложении.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -67,11 +67,36 @@ button:focus-visible{outline:3px solid var(--sep);outline-offset:2px}
 #next{flex:1;background:var(--acc);color:#fff}
 #back[hidden]{display:none}
 .done{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center;align-items:center}
+.view[hidden]{display:none}
+.home{height:100%;max-width:520px;margin:0 auto;overflow-y:auto;padding:max(14px,env(safe-area-inset-top,0px)) 18px max(24px,env(safe-area-inset-bottom,0px))}
+.home header{padding:0 0 14px}
+.nextc{background:var(--acc);color:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px;margin-bottom:26px}
+.nextc small{opacity:.85;font-size:14px}
+.nextc h2{color:#fff;font-size:clamp(22px,6vw,28px)}
+.nextc p{opacity:.92}
+.nextc button{background:#fff;color:#1f1915;margin-top:8px;align-self:flex-start}
+.stage{margin:0 0 18px}
+.stage h3{font:700 15px/1.2 Unbounded,sans-serif;margin:0 0 8px;color:var(--mute)}
+.step{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:500;min-height:56px}
+.step i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 "Golos Text";font-style:normal;border:2px solid var(--line);color:var(--mute)}
+.step.ok i{background:var(--sep);border-color:var(--sep);color:#1f1915}
+.step.cur{border-color:var(--acc)}
+.step.cur i{border-color:var(--acc);color:var(--acc)}
+.step.fut{opacity:.55}
+.step span{flex:1}
+.step em{font-style:normal;font-size:13px;color:var(--mute)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 18px max(22px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.sheet .pri{background:var(--acc);color:#fff}
+.sheet .sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.demo{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+.demo button{background:transparent;color:var(--mute);border:1px dashed var(--line);font-weight:500;font-size:15px}
 @media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}.bars i{transition:none}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app view" id="intro">
 <header><div class="logo">Фильм Рода</div><div class="bars" id="bars"></div></header>
 
 <main class="deck" id="deck">
@@ -165,8 +190,8 @@ button:focus-visible{outline:3px solid var(--sep);outline-offset:2px}
 
 <section class="slide">
   <div class="done">
-    <h2>Начнём с вашей семьи</h2>
-    <p class="mute">Следующий раздел «Моя семья» сейчас в разработке.</p>
+    <h2>Знакомство пройдено</h2>
+    <p class="mute">Дальше вы пойдёте по шагам. Главный экран всегда подскажет, что делать следующим.</p>
   </div>
 </section>
 
@@ -175,21 +200,79 @@ button:focus-visible{outline:3px solid var(--sep);outline-offset:2px}
 <footer><button id="back" type="button" hidden>Назад</button><button id="next" type="button">Начать знакомство</button></footer>
 </div>
 
+<div class="home view" id="home" hidden>
+<header><div class="logo">Фильм Рода</div></header>
+<section class="nextc" id="nextc"></section>
+<div id="path"></div>
+<div class="demo"><p class="note">Только для прототипа: посмотреть экран глазами разных людей.</p>
+<button type="button" id="d0">Как новичок (сбросить прогресс)</button>
+<button type="button" id="d1">Как будто прошёл 4 шага</button></div>
+</div>
+
+<div class="sheet" id="sheet" hidden><div>
+<h2 id="sh-t"></h2><p class="mute" id="sh-p"></p>
+<button type="button" class="pri" id="sh-ok">Отметить пройденным</button>
+<button type="button" class="sec" id="sh-x">Закрыть</button>
+</div></div>
+
+
 <script>
 {
-const deck=document.getElementById('deck'),bars=document.getElementById('bars'),back=document.getElementById('back'),next=document.getElementById('next');
+const $=id=>document.getElementById(id);
+const STAGES=[
+ {t:'Начало',s:[{id:'intro',n:'Знакомство',d:'5 минут'}]},
+ {t:'Подготовка дома',s:[
+  {id:'tech',n:'Техника: что у тебя есть',d:'3 минуты'},
+  {id:'agree',n:'Договорись с героем',d:'5 минут'},
+  {id:'quest',n:'Выбери вопросы',d:'15 минут'},
+  {id:'learn',n:'Научись снимать: свет, звук, кадр',d:'20 минут'},
+  {id:'rehearse',n:'Репетиция на ком-то из домашних',d:'15 минут'}]},
+ {t:'Съёмка',s:[
+  {id:'set',n:'На месте: чек-лист перед записью',d:'15 минут'},
+  {id:'interview',n:'Интервью',d:'1–2 часа'},
+  {id:'broll',n:'Фото и вещи героя',d:'30 минут'}]},
+ {t:'Монтаж',s:[{id:'edit',n:'Смонтируй фильм',d:'по уровням'}]}];
+const ALL=STAGES.flatMap(g=>g.s);
+let done=[];
+const load=()=>{try{done=JSON.parse(localStorage.getItem('fr-done')||'[]')}catch(e){done=[]}};
+const save=()=>{try{localStorage.setItem('fr-done',JSON.stringify(done))}catch(e){}};
+const nextStep=()=>ALL.find(x=>!done.includes(x.id));
+
+/* знакомство */
+const deck=$('deck'),bars=$('bars'),back=$('back'),next=$('next');
 const slides=[...deck.children],n=slides.length;
-const labels=['Начать знакомство','Далее','Далее','Далее','Далее','Далее','Начать: моя семья','В начало'];
+const labels=['Начать знакомство','Далее','Далее','Далее','Далее','Далее','Далее','На главную'];
 bars.innerHTML=slides.map(()=>'<i></i>').join('');
 let cur=0;
-const show=i=>{cur=i;[...bars.children].forEach((b,k)=>b.classList.toggle('on',k<=i));back.hidden=i===0;next.textContent=labels[i]||'Далее';try{localStorage.setItem('fr-intro',String(i))}catch(e){}};
+const show=i=>{cur=i;[...bars.children].forEach((b,k)=>b.classList.toggle('on',k<=i));back.hidden=i===0;next.textContent=labels[i]||'Далее'};
 const go=i=>{i=Math.max(0,Math.min(n-1,i));slides[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'start',block:'nearest'});show(i)};
-next.addEventListener('click',()=>go(cur===n-1?0:cur+1));
+next.addEventListener('click',()=>{if(cur===n-1){if(!done.includes('intro'))done.push('intro');save();openHome()}else go(cur+1)});
 back.addEventListener('click',()=>go(cur-1));
 let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)show(i)},80)});
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
-let s=0;try{s=+localStorage.getItem('fr-intro')||0}catch(e){}
-show(0);if(s>0&&s<n){requestAnimationFrame(()=>go(s))}
+document.addEventListener('keydown',e=>{if($('intro').hidden)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const openIntro=()=>{$('home').hidden=true;$('intro').hidden=false;deck.scrollLeft=0;show(0)};
+
+/* главная */
+const openHome=()=>{$('intro').hidden=true;$('home').hidden=false;renderHome()};
+const renderHome=()=>{
+ const nx=nextStep(),num=nx?ALL.indexOf(nx):0;
+ $('nextc').innerHTML=nx?
+  '<small>'+(done.length?'Продолжить':'С чего начать')+' · шаг '+num+' из '+(ALL.length-1)+'</small><h2>'+nx.n+'</h2><p>'+nx.d+'</p><button type="button" id="go">'+(done.length?'Продолжить':'Начать')+'</button>':
+  '<small>Путь пройден</small><h2>Фильм готов</h2><p>Покажите его семье.</p>';
+ let k=0;
+ $('path').innerHTML=STAGES.map(g=>'<div class="stage"><h3>'+g.t+'</h3>'+g.s.map(x=>{const i=k++,c=done.includes(x.id)?'ok':(nx&&x.id===nx.id?'cur':'fut');return '<button type="button" class="step '+c+'" data-id="'+x.id+'"><i>'+(c==='ok'?'✓':(i===0?'•':i))+'</i><span>'+x.n+'</span><em>'+x.d+'</em></button>'}).join('')+'</div>').join('');
+ const b=$('go');if(b)b.addEventListener('click',()=>openStep(nx.id));
+};
+$('path').addEventListener('click',e=>{const b=e.target.closest('.step');if(b)openStep(b.dataset.id)});
+let sel=null;
+const openStep=id=>{if(id==='intro'){openIntro();return}sel=id;const x=ALL.find(s=>s.id===id);$('sh-t').textContent=x.n;$('sh-p').textContent='Этот шаг ещё в разработке. Чтобы посмотреть, как меняется главный экран, отметьте его пройденным.';$('sh-ok').hidden=done.includes(id);$('sheet').hidden=false};
+$('sh-x').addEventListener('click',()=>{$('sheet').hidden=true});
+$('sh-ok').addEventListener('click',()=>{if(sel&&!done.includes(sel))done.push(sel);save();$('sheet').hidden=true;renderHome()});
+$('d0').addEventListener('click',()=>{done=[];save();openIntro()});
+$('d1').addEventListener('click',()=>{done=ALL.slice(0,5).map(x=>x.id);save();renderHome()});
+
+load();
+if(done.includes('intro'))openHome();else openIntro();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
