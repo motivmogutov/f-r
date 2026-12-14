@@ -20,12 +20,12 @@
 :root{color-scheme:dark;--bg:#262626;--raise:#2f2e2c;--paper:#f1e7dd;--sand:#e3d8c4;--stone:#d5cdc2;--ink:#1f1e1c;--inkm:#6b645a;--txt:#f1e7dd;--mute:#a59d91;--line:#3e3c39;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Golos Text",system-ui,sans-serif;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;background:var(--bg);color:var(--txt);font:16px/1.55 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--txt);font:17px/1.55 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:600 17px/1 var(--sans);min-height:56px;border-radius:12px;border:0;padding:0 20px;cursor:pointer;color:inherit;background:none}
 button:focus-visible,summary:focus-visible,label:focus-within{outline:2px solid var(--stone);outline-offset:3px}
 h1,h2{font-family:var(--serif);font-weight:700;line-height:1.02;margin:0;letter-spacing:-.01em}
-h1{font-size:clamp(40px,11vw,54px)}
-h2{font-size:clamp(34px,9vw,44px)}
+h1{font-size:40px}
+h2{font-size:34px}
 p{margin:0;max-width:60ch}
 .mute{color:var(--mute)}
 .view{flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
@@ -73,7 +73,7 @@ p{margin:0;max-width:60ch}
 .box h3{font:600 17px/1.2 var(--sans);margin:0 0 6px}
 .box .mute,.box ul{color:var(--inkm)}
 .box ul{margin:0;padding-left:18px;font-size:15px}
-.big{font:700 30px/1.08 var(--serif)}
+.big{font:700 26px/1.1 var(--serif)}
 .levels{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .levels li{display:flex;align-items:center;gap:12px;font-size:15px}
 .levels span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--sans);border:1px solid var(--line)}
@@ -96,7 +96,7 @@ p{margin:0;max-width:60ch}
 .next{background:var(--paper);color:var(--ink);border-radius:18px;margin:16px 0 30px}
 .next .vf{color:var(--ink);display:flex;flex-direction:column;gap:10px;padding:30px 26px 26px}
 .next small{color:var(--inkm);font-size:15px}
-.next h2{font-size:clamp(34px,9.4vw,44px)}
+.next h2{font-size:34px}
 .next p{color:var(--inkm)}
 .next .btn{margin-top:10px;align-self:flex-start}
 .stage{margin:0 0 22px}
@@ -106,6 +106,8 @@ p{margin:0;max-width:60ch}
 .row.ok i{background:var(--stone);border-color:var(--stone);color:var(--ink)}
 .row.cur i{background:var(--paper);border-color:var(--paper);color:var(--ink)}
 .row.fut span{color:var(--mute)}
+.row.sk i{border-style:dashed}
+.row.sk em{color:var(--stone);text-decoration:underline;text-underline-offset:3px}
 .row span{flex:1}
 .row em{font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap}
 .demo{margin-top:26px;display:flex;flex-direction:column;gap:8px}
@@ -139,7 +141,7 @@ details[open] summary::after{content:"−"}
 .skipstep[hidden]{display:none}
 
 /* справочник */
-.ref h1{font-size:clamp(36px,10vw,48px);margin:6px 0 20px}
+.ref h1{font-size:34px;margin:6px 0 20px}
 
 /* вкладки */
 .tabs[hidden]{display:none}
@@ -269,7 +271,6 @@ details[open] summary::after{content:"−"}
 <div class="view" id="step" hidden>
 <div class="shead"><button type="button" id="s-back">‹ Главная</button><span id="s-num"></span></div>
 <div class="scroll"><div class="sbody">
-<div class="film" id="sfilm" aria-hidden="true"></div>
 <h2 id="s-title"></h2>
 <p class="lead" id="s-lead"></p>
 <div class="svid vf"><span class="c1"></span><span class="c2"></span><div class="video"><div><div class="play"><b></b></div><span id="s-vid"></span><br><span class="note">Видео появится здесь</span></div></div></div>
@@ -277,7 +278,7 @@ details[open] summary::after{content:"−"}
 <ul class="checks" id="s-checks"></ul>
 <details id="s-det"><summary>Подробнее</summary><div class="more" id="s-more"></div></details>
 </div></div>
-<div class="sfoot"><p class="res" id="s-res"></p><button type="button" class="btn" id="s-done"></button><button type="button" class="skipstep" id="s-skip">Пропустить шаг</button></div>
+<div class="sfoot"><p class="res" id="s-res"></p><button type="button" class="btn" id="s-done"></button><button type="button" class="skipstep" id="s-skip">Пропустить, вернусь позже</button></div>
 </div>
 
 <div class="view ref" id="ref" hidden>
@@ -298,6 +299,9 @@ const $=id=>document.getElementById(id);
 const STAGES=['Начало','Подготовка дома','Съёмка','Монтаж'];
 const STEPS=[
 {id:'intro',st:0,t:'Знакомство',d:'5 минут'},
+{id:'try',res:'вы сняли первую минуту и увидели, что это получается',st:1,t:'Снимите первую минуту',d:'5 минут',lead:'Прямо сейчас, без подготовки. Попросите кого-то рядом рассказать одну историю и снимите её.',vid:'Первая проба',
+ items:['Попросили кого-то из домашних рассказать, где он родился','Поставили телефон горизонтально и сели рядом с окном','Сняли одну минуту','Пересмотрели. Это уже маленький документальный фильм'],
+ more:'<p>Качество сейчас неважно. Задача этого шага одна: убедиться, что снимать не страшно.</p>'},
 {id:'tech',res:'вы знаете, чем снимать и чем писать звук',st:1,t:'Соберите технику',d:'5 минут',lead:'Вам хватит телефона. Главное, чем записать звук: он важнее картинки.',vid:'Какая техника нужна',
  items:['Телефон, на котором свободно хотя бы 20 ГБ','Чем писать звук: петличка, наушники с микрофоном на втором телефоне или второй телефон как диктофон','На что поставить телефон: штатив или стопка книг'],
  more:'<p>Звук по качеству, от лучшего к худшему:</p><ul><li>Беспроводная или проводная петличка.</li><li>Микрофон от проводной гарнитуры, прицепленный к одежде, и диктофон на втором телефоне.</li><li>Второй телефон с диктофоном рядом с героем, микрофоном к нему.</li><li>Тот же телефон, что снимает. Только в крайнем случае, на расстоянии 1–1,5 метра.</li></ul>'},
@@ -307,11 +311,9 @@ const STEPS=[
 {id:'quest',res:'у вас распечатан список вопросов',st:1,t:'Выберите вопросы',d:'15 минут',lead:'Люди разные: кто-то расскажет всё сам, а кого-то придётся раскрывать вопросами.',vid:'Как подобрать вопросы',
  items:['Отметили вопросы, которые откликаются','Переформулировали их под своего героя','Первым поставили «Где и когда ты родился?»','Распечатали список'],
  more:'<p>Не все вопросы подойдут человеку другого поколения. Если герой сам ответил на вопрос из списка, просто пропустите его.</p>'},
-{id:'learn',res:'вы знаете, как поставить свет, звук и кадр',st:1,t:'Научитесь снимать',d:'20 минут',lead:'Свет, звук и кадр. Посмотрите уроки дома, а на съёмке останется только пройти по чек-листу.',vid:'Свет, звук и кадр',
- items:['Свет: место у окна, окно сбоку, остальной свет выключен','Звук: микрофон близко к герою, вокруг тишина','Кадр: телефон горизонтально на уровне плеч героя','Настройки: авиарежим, 4K или Full HD, 24 кадра'],
+{id:'learn',res:'вы умеете ставить свет, звук и кадр и проверили это',st:1,t:'Научитесь снимать',d:'30 минут',lead:'Свет, звук и кадр. Посмотрите уроки и проверьте всё на домашних, а на съёмке останется только пройти по чек-листу.',vid:'Свет, звук и кадр',
+ items:['Свет: место у окна, окно сбоку, остальной свет выключен','Звук: микрофон близко к герою, вокруг тишина','Кадр: телефон горизонтально на уровне плеч героя','Настройки: авиарежим, 4K или Full HD, 24 кадра','Сняли пробу с домашним: голос слышно, лицо светлое, горизонт ровный'],
  more:'<ul><li>Не снимайте против окна: будет силуэт.</li><li>Посадите героя не вплотную к стене, чтобы у кадра была глубина.</li><li>Средний план: от середины груди до макушки, немного воздуха над головой.</li><li>Глаза примерно на верхней линии третей.</li><li>Если света достаточно, экспозиция −0,7.</li></ul>'},
-{id:'rehearse',res:'вы проверили всё на домашних и не волнуетесь',st:1,t:'Репетиция дома',d:'15 минут',lead:'Снимите минуту с кем-то из домашних. Так на съёмке с героем вы уже не будете волноваться.',vid:'Как провести репетицию',
- items:['Посадили человека у окна и поставили телефон','Записали звук так, как будете писать на съёмке','Сняли 1 минуту разговора','Пересмотрели: голос слышно, лицо светлое, горизонт ровный']},
 {id:'set',res:'площадка готова, тест снят',st:2,t:'На месте, до записи',d:'15 минут',lead:'Пройдите по списку перед тем, как включить запись. Так ничего не забудется.',vid:'Подготовка площадки',
  items:['Выбрали место у окна, герой не у стены','Выключили верхний и остальной свет','Телефон на штативе, сбоку от вас, не со стороны окна','Авиарежим включён, энергосбережение выключено','Микрофон на герое, звук проверен','Кондиционер и шумная техника выключены, домашние предупреждены','Сняли тест 10 секунд и пересмотрели'],
  more:'<p>Вы сидите рядом с камерой, ближе к окну. Герой смотрит на вас, не в камеру: вы слушатель, камера невидимый свидетель.</p>'},
@@ -325,10 +327,10 @@ const STEPS=[
  items:['Уровень 2: обрезали интервью, убрали лишнее','Уровень 3: положили фото и подсъёмы поверх голоса','Уровень 4: добавили музыку и титры','Показали фильм семье']}
 ];
 const N=STEPS.length-1;
-let done=[],checks={};
-try{done=JSON.parse(localStorage.getItem('fr-done')||'[]');checks=JSON.parse(localStorage.getItem('fr-checks')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('fr-done',JSON.stringify(done));localStorage.setItem('fr-checks',JSON.stringify(checks))}catch(e){}};
-const nextStep=()=>STEPS.find(x=>!done.includes(x.id));
+let done=[],checks={},skipped=[];
+try{done=JSON.parse(localStorage.getItem('fr-done')||'[]');checks=JSON.parse(localStorage.getItem('fr-checks')||'{}');skipped=JSON.parse(localStorage.getItem('fr-skip')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('fr-done',JSON.stringify(done));localStorage.setItem('fr-checks',JSON.stringify(checks));localStorage.setItem('fr-skip',JSON.stringify(skipped))}catch(e){}};
+const nextStep=()=>STEPS.find(x=>!done.includes(x.id)&&!skipped.includes(x.id))||STEPS.find(x=>!done.includes(x.id));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const views=['intro','home','step','ref'];
 const showView=v=>{views.forEach(x=>$(x).hidden=x!==v);$('tabs').hidden=v==='intro'||v==='step';[...$('tabs').children].forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===v))};
@@ -351,7 +353,7 @@ document.addEventListener('keydown',e=>{if($('intro').hidden)return;if(e.key==='
 const openIntro=()=>{showView('intro');deck.scrollLeft=0;show(0)};
 
 /* главная */
-const rowHtml=(x,nx)=>{const i=STEPS.indexOf(x),c=done.includes(x.id)?'ok':(nx&&nx.id===x.id?'cur':'fut');return '<button type="button" class="row '+c+'" data-id="'+x.id+'"><i>'+(c==='ok'?'✓':(i||'·'))+'</i><span>'+esc(x.t)+'</span><em>'+esc(x.d)+'</em></button>'};
+const rowHtml=(x,nx)=>{const i=STEPS.indexOf(x),sk=skipped.includes(x.id)&&!done.includes(x.id),c=done.includes(x.id)?'ok':(nx&&nx.id===x.id?'cur':(sk?'sk':'fut'));return '<button type="button" class="row '+c+'" data-id="'+x.id+'"><i>'+(c==='ok'?'✓':(i||'·'))+'</i><span>'+esc(x.t)+'</span><em>'+(sk?'Пропущен, вернуться':esc(x.d))+'</em></button>'};
 const openHome=()=>{
  showView('home');
  const nx=nextStep(),k=done.filter(id=>id!=='intro').length;
@@ -371,7 +373,7 @@ const openStep=id=>{
  if(id==='intro'){openIntro();return}
  from=$('ref').hidden?'home':'ref';
  sel=STEPS.find(x=>x.id===id);const i=STEPS.indexOf(sel);
- showView('step');film($('sfilm'));
+ showView('step');
  $('s-num').textContent='Шаг '+i+' из '+N;
  $('s-title').textContent=sel.t;$('s-lead').textContent=sel.lead||'';$('s-vid').textContent='Видео: '+(sel.vid||sel.t);
  const got=checks[id]||[];
@@ -385,15 +387,15 @@ const openStep=id=>{
 };
 const updCount=()=>{const t=(sel.items||[]).length,c=(checks[sel.id]||[]).length;$('s-count').textContent=t?'Отмечено '+c+' из '+t:''};
 $('s-checks').addEventListener('change',e=>{const k=+e.target.dataset.k;let a=checks[sel.id]||[];a=e.target.checked?[...new Set([...a,k])]:a.filter(x=>x!==k);checks[sel.id]=a;save();updCount()});
-$('s-skip').addEventListener('click',()=>{const i=STEPS.indexOf(sel);if(i<N)openStep(STEPS[i+1].id)});
+$('s-skip').addEventListener('click',()=>{if(!skipped.includes(sel.id))skipped.push(sel.id);save();const i=STEPS.indexOf(sel);if(i<N)openStep(STEPS[i+1].id)});
 $('s-back').addEventListener('click',()=>from==='ref'?openRef():openHome());
-$('s-done').addEventListener('click',()=>{if(!done.includes(sel.id))done.push(sel.id);save();const i=STEPS.indexOf(sel);if(i<N)openStep(STEPS[i+1].id);else openHome()});
+$('s-done').addEventListener('click',()=>{if(!done.includes(sel.id))done.push(sel.id);skipped=skipped.filter(x=>x!==sel.id);save();const i=STEPS.indexOf(sel);if(i<N)openStep(STEPS[i+1].id);else openHome()});
 
 /* справочник */
 const openRef=()=>{showView('ref');$('reflist').innerHTML=STAGES.map((s,si)=>'<div class="stage"><h3>'+s+'</h3>'+STEPS.filter(x=>x.st===si).map(x=>'<button type="button" class="row" data-id="'+x.id+'"><i>'+(STEPS.indexOf(x)||'·')+'</i><span>'+esc(x.t)+'</span><em>'+esc(x.d)+'</em></button>').join('')+'</div>').join('')};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.tab==='ref'?openRef():openHome()});
 
-$('d0').addEventListener('click',()=>{done=[];checks={};save();openIntro()});
+$('d0').addEventListener('click',()=>{done=[];checks={};skipped=[];save();openIntro()});
 $('d1').addEventListener('click',()=>{done=STEPS.slice(0,5).map(x=>x.id);save();openHome()});
 
 if(done.includes('intro'))openHome();else openIntro();
