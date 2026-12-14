@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Фильм Рода</title>
-<meta name="claude:search" content="Прототип мобильного приложения, которое по шагам ведёт человека к документальному фильму о близком. Знакомство из нескольких карточек, главный экран с карточкой следующего шага в рамке видоискателя и плёночной лентой прогресса, экраны шагов с видео, чек-листом и подробностями, справочник и нижние вкладки. Графитовый фон, бежевые карточки, засечный заголовочный шрифт. Похоже на пошаговый мастер или трекер курса.">
+<meta name="claude:search" content="Прототип мобильного приложения, которое по шагам ведёт человека к документальному фильму о близком. Знакомство из нескольких карточек, главный экран с карточкой следующего шага в рамке видоискателя и плёночной лентой прогресса, экраны шагов с видео, чек-листом и подробностями, справочник и нижние вкладки. Чёрно-белая гамма с серыми оттенками, шрифт Montserrat, минимализм. Похоже на пошаговый мастер или трекер курса.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#262626">
+<meta name="theme-color" content="#161616">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Фильм Рода">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#262626;--raise:#2f2e2c;--paper:#f1e7dd;--sand:#e3d8c4;--stone:#d5cdc2;--ink:#1f1e1c;--inkm:#6b645a;--txt:#f1e7dd;--mute:#a59d91;--line:#3e3c39;--serif:"Montserrat",system-ui,sans-serif;--sans:"Montserrat",system-ui,sans-serif;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#161616;--raise:#232323;--paper:#f4f4f4;--sand:#e2e2e2;--stone:#c8c8c8;--ink:#141414;--inkm:#5a5a5a;--txt:#f4f4f4;--mute:#9b9b9b;--line:#333333;--serif:"Montserrat",system-ui,sans-serif;--sans:"Montserrat",system-ui,sans-serif;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--txt);font:16px/1.55 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -54,7 +54,7 @@ p{margin:0;max-width:60ch}
 .slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:10px 20px 24px;display:flex;flex-direction:column;gap:16px}
 .lead{font-size:18px}
 .art{border-radius:16px;overflow:hidden;background:var(--sand);flex:none}
-.art svg{display:block;width:100%;height:auto}
+.art svg{display:block;width:100%;height:auto;filter:grayscale(1)}
 .video{aspect-ratio:16/9;border-radius:14px;background:var(--raise);color:var(--mute);display:grid;place-items:center;text-align:center;flex:none;font-size:15px}
 .play{width:54px;height:54px;border-radius:50%;background:var(--paper);display:grid;place-items:center;margin:0 auto 10px}
 .play b{width:0;height:0;border-left:16px solid var(--ink);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
