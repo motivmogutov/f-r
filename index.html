@@ -359,7 +359,7 @@ const openHome=()=>{
  const nx=nextStep(),k=done.filter(id=>id!=='intro').length;
  $('hcount').textContent=k+' из '+N+' шагов';
  film($('hfilm'));
- $('next-card').innerHTML=nx?'<div class="vf"><span class="c1"></span><span class="c2"></span><small>'+(nx.id==='intro'?'Начните отсюда':'Следующий шаг '+STEPS.indexOf(nx))+'</small><h2>'+esc(nx.t)+'</h2><p>'+esc(nx.d)+(nx.res?'. В итоге '+esc(nx.res)+'.':'')+'</p><button type="button" class="btn dark" id="go">'+(k?'Продолжить':'Начать')+'</button></div>':'<div class="vf"><span class="c1"></span><span class="c2"></span><small>Все шаги пройдены</small><h2>Фильм готов</h2><p>Покажите его семье. Его всегда можно доснять и улучшить.</p></div>';
+ $('next-card').innerHTML=nx?'<div class="vf"><span class="c1"></span><span class="c2"></span><small>'+(nx.id==='intro'?'Начните отсюда':'Шаг '+STEPS.indexOf(nx)+' из '+N+', '+esc(nx.d))+'</small><h2>'+esc(nx.t)+'</h2>'+(nx.res?'<p>Результат: '+esc(nx.res)+'.</p>':'')+'<button type="button" class="btn dark" id="go">'+(k?'Продолжить':'Начать')+'</button></div>':'<div class="vf"><span class="c1"></span><span class="c2"></span><small>Все шаги пройдены</small><h2>Фильм готов</h2><p>Покажите его семье. Его всегда можно доснять и улучшить.</p></div>';
  $('path').innerHTML=STAGES.map((s,si)=>'<div class="stage"><h3>'+s+'</h3>'+STEPS.filter(x=>x.st===si).map(x=>rowHtml(x,nx)).join('')+'</div>').join('');
  const g=$('go');if(g)g.addEventListener('click',()=>openStep(nx.id));
  $('home').querySelector('.scroll').scrollTop=0;
